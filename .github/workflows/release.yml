@@ -1,0 +1,41 @@
+name: Build and publish Flixwave TV WGT
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Validate Tizen manifest
+        run: |
+          test -f config.xml
+          test -f index.html
+          grep -q '<content src="index.html"' config.xml
+          grep -q 'FlxwTV1234.FlixwaveTV' config.xml
+
+      - name: Create unsigned Tizen WGT
+        run: |
+          mkdir -p dist
+          zip -X -r dist/FlixwaveTV-unsigned.wgt config.xml index.html app.js style.css
+          unzip -t dist/FlixwaveTV-unsigned.wgt
+
+      - name: Publish WGT release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.1
+          name: Flixwave TV v1.0.1
+          make_latest: true
+          body: |
+            Unsigned Tizen Web Application package for Samsung TV.
+            Apps2Samsung should sign this WGT with the Samsung certificate already created for the TV.
+            This package has not been tested on the physical TV. Website compatibility and playback depend on Flixwave and the TV browser.
+          files: dist/FlixwaveTV-unsigned.wgt
