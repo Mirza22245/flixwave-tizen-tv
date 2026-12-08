@@ -9,7 +9,6 @@
                      required_version="2.3"/>
   <content src="index.html"/>
   <name>Flixwave TV</name>
-  <icon src="icon.png"/>
   <description>Flixwave TV web application</description>
   <access origin="https://www.flixwave.online" subdomains="true"/>
   <tizen:profile name="tv-samsung"/>
